@@ -1,0 +1,5 @@
+Echo uses
+- TinyASR by Telegram, Apache License 2.0. https://github.com/dkaraush/tinyasr
+- TheWhisper Large v3 Turbo by TheStage AI, CC BY 4.0, quantized to 8 bits. https://huggingface.co/TheStageAI/thewhisper-large-v3-turbo
+- whisper.cpp by the ggml authors, MIT License. https://github.com/ggml-org/whisper.cpp
+- Silero VAD, MIT License. https://github.com/snakers4/silero-vad
