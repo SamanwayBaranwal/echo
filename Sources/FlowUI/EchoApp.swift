@@ -63,6 +63,12 @@ struct LanguageMenu: View {
         m.snippets = [.init(trigger: "my calendar link", expansion: "https://cal.example.com/me")]
         m.notes = [Note(text: "Ideas for the launch\n\nStart with the demo, then the price.")]
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let fresh = AppModel(dataDirectory: data.appendingPathComponent("fresh"), models: URL(fileURLWithPath: "Models"))
+        await shoot(MainWindow(model: fresh), 940, 660, false, dir.appendingPathComponent("first-run.png"))
+        fresh.hasMicrophone = true
+        fresh.hasAccessibility = true
+        fresh.largeProgress = 0.42
+        await shoot(MainWindow(model: fresh), 940, 660, false, dir.appendingPathComponent("first-try.png"))
         for p in Page.allCases {
             await shoot(MainWindow(model: m, page: p), 940, 660, p == .style, dir.appendingPathComponent("\(p.rawValue).png"))
         }

@@ -113,6 +113,8 @@ struct HomePage: View {
                     .formatted(.list(type: .and).locale(Locale(identifier: "en"))))
                 Button("Change") { page = .languages }.controlSize(.small)
             }
+            TryItBox(model: model)
+            LargeModelRow(model: model)
             HStack(spacing: 32) {
                 stat(model.stats.words.formatted(), "words")
                 stat("\(model.stats.wpm)", "words per minute")
@@ -188,6 +190,50 @@ struct SetupCard: View {
             VStack(alignment: .leading, spacing: 2) { Text(t).fontWeight(.semibold); Text(d).foregroundStyle(.secondary) }
             Spacer()
             if let button { Button(button, action: go).buttonStyle(.borderedProminent) }
+        }
+    }
+}
+
+/// The first dictation, right inside the app.
+struct TryItBox: View {
+    @ObservedObject var model: AppModel
+    @State private var text = ""
+    @FocusState private var focused: Bool
+    var body: some View {
+        if model.hasMicrophone, model.hasAccessibility, model.stats.dictations == 0 || !text.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(text.isEmpty ? "Try it now" : "That’s it. It works the same in every app.").font(.headline)
+                TextField("Hold \(model.settings.hotkey.short), say something, and let go", text: $text, axis: .vertical)
+                    .lineLimit(2...5).textFieldStyle(.roundedBorder).focused($focused)
+                if model.settings.hotkey == .fn, text.isEmpty {
+                    HStack {
+                        Text("Does Fn open emoji instead? Set “Press Globe key to” to “Do Nothing”.").font(.callout).foregroundStyle(.secondary)
+                        Button("Keyboard Settings") { model.open("x-apple.systempreferences:com.apple.Keyboard-Settings.extension") }.controlSize(.small)
+                    }
+                }
+            }.onAppear { focused = true }
+        }
+    }
+}
+
+struct LargeModelRow: View {
+    @ObservedObject var model: AppModel
+    var body: some View {
+        if !model.engine.hasWhisper {
+            HStack(spacing: 16) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Make English more accurate").fontWeight(.medium)
+                    Text("Echo works already. The larger model makes fewer mistakes in longer sentences.").font(.callout).foregroundStyle(.secondary)
+                    if let e = model.downloadError { Text(e).font(.callout).foregroundStyle(.orange) }
+                }
+                Spacer()
+                if let p = model.largeProgress {
+                    ProgressView(value: p).frame(width: 110)
+                    Text("\(Int(p * 100))%").monospacedDigit().foregroundStyle(.secondary).frame(width: 40, alignment: .trailing)
+                } else {
+                    Button("Download \(ModelLibrary.whisperBytes / 1_000_000) MB") { model.downloadLarge() }
+                }
+            }
         }
     }
 }

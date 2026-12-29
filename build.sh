@@ -15,6 +15,10 @@ cp Resources/Info.plist $app/Contents/Info.plist
 cp Models/{en-ru-uk.tzf,silero_vad.onnx,tinylid.bin,tinypar.tpar} $app/Contents/Resources/Models/
 mkdir -p $app/Contents/Frameworks
 ditto Vendor/whisper/whisper.xcframework/macos-arm64_x86_64/whisper.framework $app/Contents/Frameworks/whisper.framework
+lipo $app/Contents/Frameworks/whisper.framework/Versions/A/whisper -thin arm64 -output build/whisper-arm64   # half the size
+strip -x build/whisper-arm64
+mv build/whisper-arm64 $app/Contents/Frameworks/whisper.framework/Versions/A/whisper
+strip -x $app/Contents/MacOS/Echo
 cp Resources/CREDITS.txt $app/Contents/Resources/
 cp Vendor/tinyasr/LICENSE $app/Contents/Resources/TinyASR-LICENSE.txt
 swift Resources/icon.swift build/AppIcon.iconset

@@ -7,7 +7,8 @@
 <p align="center">Free, private voice typing for your Mac.</p>
 
 <p align="center">
-  <a href="#install"><strong>Install</strong></a> ·
+  <a href="https://samanwaybaranwal.github.io/echo/"><strong>Website</strong></a> ·
+  <a href="#install">Install</a> ·
   <a href="#shortcuts">Shortcuts</a> ·
   <a href="#models">Models</a> ·
   <a href="#build-and-test">Build</a> ·
@@ -37,26 +38,24 @@ I built Echo for my own MacBook and use it there to type by voice in English and
 
 ## Install
 
-You need:
+You need a Mac with Apple silicon (M1 or later) and macOS 26 or later.
 
-- A Mac with Apple silicon (M1 or later)
-- macOS 26 or later
-- Xcode Command Line Tools: `xcode-select --install`
+**[Download Echo.dmg](https://github.com/SamanwayBaranwal/echo/releases/latest/download/Echo.dmg)** (42 MB), open it, and drag Echo into Applications.
+
+The first time you open it, macOS blocks it, because Echo isn't from a paid Apple developer account. Click **Done**, then go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**. You only do this once.
+
+Or install it from Terminal, which skips that step. Run it again to update:
 
 ```bash
-git clone https://github.com/SamanwayBaranwal/echo.git
-cd echo
-./get-models.sh large
-./build.sh install
+curl -fsSL https://samanwaybaranwal.github.io/echo/install.sh | sh
 ```
 
-`large` downloads the 874 MB high-accuracy English model. Leave it out for a small, quick install; Echo then uses TinyASR for everything.
-
-Then open **Echo** from Applications:
+Then open **Echo**:
 
 1. Allow the **microphone** and **Accessibility** when asked.
 2. Open **Languages** and turn on the ones you speak.
-3. If Fn also opens the emoji picker, set System Settings > Keyboard > "Press Globe key to" to "Do Nothing".
+3. For better English, click **Download 874 MB** on the Home page. Echo works without it, using TinyASR for everything.
+4. If Fn also opens the emoji picker, set System Settings > Keyboard > "Press Globe key to" to "Do Nothing".
 
 Self-corrections, lists and Command Mode use Apple's on-device model, so they need Apple Intelligence turned on. Everything else works without it.
 
@@ -102,8 +101,11 @@ This is a small test. Your voice, accent and microphone will give different numb
 
 ## Build and test
 
+You also need the Xcode Command Line Tools: `xcode-select --install`
+
 ```bash
-./build.sh            # builds build/Echo.app
+git clone https://github.com/SamanwayBaranwal/echo.git && cd echo
+./build.sh            # builds build/Echo.app; add "install" to copy it to Applications
 SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk swift run echo-check
 ```
 

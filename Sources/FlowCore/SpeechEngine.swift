@@ -48,15 +48,38 @@ public struct ModelLibrary {
     public func pack(for language: String) -> LanguagePack? { Languages.pack(for: language, installed: isInstalled) }
 
     public static let whisperFile = "thewhisper-large-v3-turbo-q8_0.bin"
+    public static let whisperBytes: Int64 = 874_207_906
+    static let whisperSHA = "7607eb47d5fe50ff9a5994cbbb3e585649ff77536471df29314a46cbac6aef2e"
+    static let whisperSource = "https://huggingface.co/cstr/thewhisper-large-v3-turbo-GGML/resolve/6ca65424f45f7b73365e2808cfa74d7d62cc3be8/"
     static let source = "https://raw.githubusercontent.com/dkaraush/tinyasr/\(LanguagePack.commit)/models/"
+
+    static func sha256(_ url: URL) throws -> String {
+        let f = try FileHandle(forReadingFrom: url)
+        defer { try? f.close() }
+        var h = SHA256()
+        while let d = try f.read(upToCount: 8 << 20), !d.isEmpty { h.update(data: d) }
+        return h.finalize().map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// The high-accuracy model. `progress` runs 0…1 on a background thread.
+    public func downloadWhisper(progress: @escaping @Sendable (Double) -> Void) async throws {
+        guard file(Self.whisperFile) == nil else { return }
+        let part = downloads.appendingPathComponent(Self.whisperFile + ".part")
+        try? FileManager.default.removeItem(at: part)
+        try await Download(to: part, expected: Self.whisperBytes, progress: progress).run(URL(string: Self.whisperSource + Self.whisperFile)!)
+        guard try Self.sha256(part) == Self.whisperSHA else {
+            try? FileManager.default.removeItem(at: part)
+            throw FlowError("The downloaded file was damaged. Please try again.")
+        }
+        try FileManager.default.moveItem(at: part, to: downloads.appendingPathComponent(Self.whisperFile))
+    }
 
     public func download(_ p: LanguagePack) async throws {
         guard !isInstalled(p) else { return }
         let (tmp, resp) = try await URLSession.shared.download(from: URL(string: Self.source + p.id + ".tzf.gz")!)
         defer { try? FileManager.default.removeItem(at: tmp) }
         guard (resp as? HTTPURLResponse)?.statusCode == 200 else { throw FlowError("The download server refused the request.") }
-        let digest = SHA256.hash(data: try Data(contentsOf: tmp, options: .mappedIfSafe)).map { String(format: "%02x", $0) }.joined()
-        guard digest == p.sha256 else { throw FlowError("The downloaded file was damaged. Please try again.") }
+        guard try Self.sha256(tmp) == p.sha256 else { throw FlowError("The downloaded file was damaged. Please try again.") }
 
         let part = downloads.appendingPathComponent(p.id + ".part")
         FileManager.default.createFile(atPath: part.path, contents: nil)
@@ -72,6 +95,31 @@ public struct ModelLibrary {
             throw FlowError("The language could not be unpacked. Is the disk full?")
         }
         try FileManager.default.moveItem(at: part, to: downloads.appendingPathComponent(p.id + ".tzf"))
+    }
+}
+
+/// One large file with progress, straight to disk.
+private final class Download: NSObject, URLSessionDownloadDelegate, @unchecked Sendable {
+    let target: URL, expected: Int64, progress: @Sendable (Double) -> Void
+    var done: CheckedContinuation<Void, Error>?
+    var failure: Error?
+    init(to: URL, expected: Int64, progress: @escaping @Sendable (Double) -> Void) { target = to; self.expected = expected; self.progress = progress }
+
+    func run(_ url: URL) async throws {
+        let session = URLSession(configuration: .default, delegate: self, delegateQueue: nil)
+        defer { session.finishTasksAndInvalidate() }
+        try await withCheckedThrowingContinuation { c in done = c; session.downloadTask(with: url).resume() }
+    }
+    func urlSession(_ s: URLSession, downloadTask: URLSessionDownloadTask, didWriteData: Int64, totalBytesWritten n: Int64, totalBytesExpectedToWrite: Int64) {
+        progress(min(1, Double(n) / Double(expected)))
+    }
+    func urlSession(_ s: URLSession, downloadTask t: URLSessionDownloadTask, didFinishDownloadingTo tmp: URL) {
+        guard (t.response as? HTTPURLResponse)?.statusCode == 200 else { failure = FlowError("The download server refused the request."); return }
+        do { try FileManager.default.moveItem(at: tmp, to: target) } catch { failure = error }
+    }
+    func urlSession(_ s: URLSession, task: URLSessionTask, didCompleteWithError e: Error?) {
+        if let e = e ?? failure { done?.resume(throwing: e) } else { done?.resume() }
+        done = nil
     }
 }
 

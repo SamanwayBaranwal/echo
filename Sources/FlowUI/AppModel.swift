@@ -25,6 +25,7 @@ import SwiftUI
     @Published var wisprRunning = false
     @Published var downloading: Set<String> = []
     @Published var downloadError: String?
+    @Published var largeProgress: Double?        // while the high-accuracy model downloads
 
     let disk: Disk
     let library: ModelLibrary
@@ -265,6 +266,21 @@ import SwiftUI
     }
 
     // MARK: Languages
+
+    func downloadLarge() {
+        guard largeProgress == nil else { return }
+        largeProgress = 0
+        downloadError = nil
+        Task {
+            do {
+                try await library.downloadWhisper { p in
+                    DispatchQueue.main.async { if let old = self.largeProgress, p - old >= 0.01 { self.largeProgress = p } }
+                }
+                engine.warmUp(settings.languages)
+            } catch { downloadError = "High-accuracy model: \(error.localizedDescription)" }
+            largeProgress = nil
+        }
+    }
 
     func isReady(_ code: String) -> Bool { engine.isReady(code) }
 

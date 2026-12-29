@@ -79,6 +79,9 @@ case "command":
     print(await AIEditor.command(args[2], selection: args.count > 3 ? args[3] : nil) ?? "(failed)")
 case "snapshot":
     await Snapshot.render(to: URL(fileURLWithPath: args[2]))
+case "download-large":
+    try await library().downloadWhisper { p in if Int(p * 1000) % 100 == 0 { print(Int(p * 100), terminator: " ") } }
+    print("\ninstalled", library().file(ModelLibrary.whisperFile) != nil)
 case "download":
     let lib = library()
     guard let p = lib.pack(for: args[2]) else { fatalError("unknown language") }

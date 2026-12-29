@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Echo: free voice typing for Mac</title>
+<meta name="description" content="Hold Fn, speak, and let go. Echo types clean text wherever your cursor is. Free, open source, and your voice stays on your Mac.">
+<meta property="og:title" content="Echo: free voice typing for Mac">
+<meta property="og:description" content="Hold Fn, speak, and let go. Free, open source, and your voice stays on your Mac.">
+<meta property="og:image" content="https://samanwaybaranwal.github.io/echo/app.png">
+<meta name="theme-color" content="#0f6b62">
+<link rel="icon" href="icon.png">
+<style>
+:root{color-scheme:light dark;--teal:#0f6b62;--on:#f3faf8;--bg:#fff;--ink:#17211f;--soft:#55625f;--line:#dbe3e1;--fill:#edf3f1;--link:#0b5f57}
+@media(prefers-color-scheme:dark){:root{--bg:#121716;--ink:#e9efed;--soft:#a3b0ad;--line:#2c3533;--fill:#1c2422;--link:#74cabd}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif}
+.w{width:min(1080px,100% - 40px);margin-inline:auto}
+a{color:var(--link);text-underline-offset:3px}
+h1,h2,h3{line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,5.4vw,52px);letter-spacing:-.025em}
+h2{font-size:32px;letter-spacing:-.018em}
+h3{font-size:18px}
+p{margin:0}
+:focus-visible{outline:3px solid #f2b84b;outline-offset:3px;border-radius:6px}
+.hero{background:var(--teal);color:var(--on)}
+nav{display:flex;align-items:center;gap:4px 24px;padding:16px 0}
+nav a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+nav a:hover{text-decoration:underline}
+nav .name{font-weight:650;font-size:20px;gap:10px;margin-right:auto}
+.top{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;padding:56px 0 88px}
+.top .sub{font-size:19px;margin:20px 0 28px;max-width:32em}
+.get{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:12px;background:#fff;color:#0b4d46;font-weight:650;text-decoration:none}
+.get:hover{background:#e2f1ee}
+.need{margin-top:14px;font-size:15px}
+.demo{background:#fbfdfc;color:#17211f;border-radius:18px;padding:24px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.pick button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #cbd8d5;background:none;color:inherit;cursor:pointer}
+.pick button[aria-pressed=true]{background:#dcebe8;border-color:#0f6b62;font-weight:600}
+.demo .lab{font-size:14px;color:#55625f}
+.say{min-height:3.1em;margin-bottom:12px}
+.say span{opacity:.22;transition:opacity .15s}
+.say span.on{opacity:1}
+.box{margin-top:6px;border:1px solid #b9c8c5;border-radius:10px;padding:12px 14px;min-height:5em;background:#fff}
+.box i{display:inline-block;width:2px;height:1.15em;background:#0f6b62;vertical-align:-.2em;margin-left:2px}
+.act{display:flex;align-items:center;gap:20px;margin-top:20px}
+.key{font-family:inherit;font-size:20px;font-weight:600;width:84px;height:72px;flex:none;border-radius:13px;border:1px solid #aebdb9;border-bottom-width:6px;background:#fff;color:#17211f;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.key.down{border-bottom-width:1px;transform:translateY(5px);background:#dcebe8}
+.pill{display:flex;align-items:center;justify-content:center;gap:4px;height:44px;width:132px;border-radius:22px;background:#171717;transition:opacity .15s;opacity:.28}
+.pill b{width:4px;height:5px;border-radius:2px;background:#fff}
+.live .pill{opacity:1}
+.live .pill b{height:22px;animation:v .7s ease-in-out infinite alternate}
+.live .pill b:nth-child(3n){animation-duration:.45s;height:28px}.live .pill b:nth-child(4n+1){animation-duration:.95s;height:14px}
+@keyframes v{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+.note{font-size:14px;color:#55625f;margin-top:16px}
+section{padding:80px 0 0}
+section>.w>p.lead{color:var(--soft);margin-top:12px;max-width:42em}
+.steps{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:32px;counter-reset:s}
+.steps li{counter-increment:s;border-top:2px solid var(--link);padding-top:16px}
+.steps h3::before{content:counter(s) ". "}
+.steps p{color:var(--soft);margin-top:8px}
+.steps strong{color:var(--ink)}
+.warn{background:var(--fill);border-radius:14px;padding:24px;margin-top:32px}
+.warn p{margin-top:8px;max-width:46em}
+.cmd{display:flex;gap:12px;align-items:center;margin-top:14px}
+.cmd code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:14px/1.4 ui-monospace,Menlo,monospace}
+.cmd button{font:inherit;font-size:15px;min-height:46px;min-width:84px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:28px 56px;margin:32px 0 0}
+dt{font-weight:650}
+dd{margin:4px 0 0;color:var(--soft)}
+.app{display:block;width:100%;height:auto;margin-top:40px}
+.scroll{overflow-x:auto;margin-top:28px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:13px 16px 13px 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-size:15px;color:var(--soft);font-weight:500}
+tbody th{font-weight:500}
+td{font-variant-numeric:tabular-nums}
+kbd{font-family:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:3px 8px;background:var(--fill);white-space:nowrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.two>*,.top>*{min-width:0}
+.small{font-size:15px;color:var(--soft);margin-top:14px}
+footer{margin-top:88px;border-top:1px solid var(--line);padding:28px 0 44px;color:var(--soft);font-size:15px}
+footer .w{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center}
+footer a{display:inline-flex;align-items:center;min-height:44px}
+footer span{margin-right:auto}
+@media(max-width:860px){.top,.two{grid-template-columns:1fr;gap:44px}.top{padding:32px 0 56px}.steps{grid-template-columns:1fr}section{padding-top:64px}}
+@media(max-width:600px){dl{grid-template-columns:1fr}h2{font-size:28px}nav .opt{display:none}.demo{padding:18px}.cmd{flex-direction:column;align-items:stretch}.cmd code{flex:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.live .pill b{animation:none}.say span,.pill{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="w">
+    <nav aria-label="Main">
+      <a class="name" href="#"><img src="icon.png" width="32" height="32" alt="">Echo</a>
+      <a class="opt" href="#install">Install</a>
+      <a class="opt" href="#models">Models</a>
+      <a href="https://github.com/SamanwayBaranwal/echo">GitHub</a>
+    </nav>
+    <div class="top">
+      <div>
+        <h1>Free voice typing for your Mac</h1>
+        <p class="sub">Hold Fn, speak, and let go. Clean text appears wherever your cursor is. Your voice never leaves your Mac.</p>
+        <a class="get" href="https://github.com/SamanwayBaranwal/echo/releases/latest/download/Echo.dmg">Download for Mac</a>
+        <p class="need">42 MB. Needs Apple silicon (M1 or later) and macOS 26 or later.</p>
+      </div>
+      <div class="demo" id="demo">
+        <div class="pick" role="group" aria-label="Choose an example">
+          <button aria-pressed="true">Change of mind</button><button aria-pressed="false">Ums</button><button aria-pressed="false">Hinglish</button>
+        </div>
+        <p class="lab">You say</p>
+        <p class="say" id="say"></p>
+        <p class="lab">Echo types</p>
+        <div class="box" aria-live="polite"><span id="out"></span><i></i></div>
+        <div class="act">
+          <button class="key" id="key" aria-label="Hold the Fn key to play the example">fn</button>
+          <div class="pill" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+        </div>
+        <p class="note">Press and hold the key. This is a scripted example, so the page doesn’t use your microphone.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="install"><div class="w">
+  <h2>Install in three steps</h2>
+  <ol class="steps">
+    <li><h3>Download and drag</h3><p>Open <a href="https://github.com/SamanwayBaranwal/echo/releases/latest/download/Echo.dmg">Echo.dmg</a> and drag Echo into Applications.</p></li>
+    <li><h3>Approve it once</h3><p>Open Echo. When macOS blocks it, click <strong>Done</strong>, then go to <strong>System Settings &gt; Privacy &amp; Security</strong>, scroll down and click <strong>Open Anyway</strong>.</p></li>
+    <li><h3>Allow and speak</h3><p>Click <strong>Allow</strong> for the microphone and Accessibility. Then hold <kbd>Fn</kbd> and say something.</p></li>
+  </ol>
+  <div class="warn">
+    <h3>Why does macOS block it?</h3>
+    <p>Apple only checks apps from paid developer accounts. Echo is a free project without one, so macOS can’t confirm who made it. The <a href="https://github.com/SamanwayBaranwal/echo">source code is public</a> if you’d like to check it or build it yourself.</p>
+    <p>Comfortable with Terminal? This command installs Echo without step 2. Run it again later to update.</p>
+    <div class="cmd"><code id="cmd" tabindex="0">curl -fsSL https://samanwaybaranwal.github.io/echo/install.sh | sh</code><button id="copy">Copy</button></div>
+  </div>
+</div></section>
+
+<section><div class="w">
+  <h2>What it does</h2>
+  <dl>
+    <div><dt>Types in any app</dt><dd>Chats, email, notes, your code editor. If you can type there, you can speak there.</dd></div>
+    <div><dt>Cleans up as you go</dt><dd>Ums and stutters disappear, and spoken lists become real lists.</dd></div>
+    <div><dt>Understands English and Hindi</dt><dd>It notices which one you spoke. Hindi can be written as हिंदी or as Hinglish. More languages are small downloads.</dd></div>
+    <div><dt>Continues your sentence</dt><dd>Stop halfway and start again. The space, capital and punctuation fit what’s already there.</dd></div>
+    <div><dt>Rewrites on request</dt><dd>Select text, hold <kbd>Fn</kbd> <kbd>Control</kbd>, and say “make this more formal”.</dd></div>
+    <div><dt>Learns your words</dt><dd>Add names to the Dictionary, turn short phrases into full text, and set a tone for each kind of app.</dd></div>
+  </dl>
+  <img class="app" src="app.png" width="1600" height="1192" loading="lazy" alt="The Echo window showing past dictations, with the floating recording bar below it">
+  <p class="small">Self-corrections, lists and rewriting use Apple’s on-device model, so they need Apple Intelligence turned on. Everything else works without it.</p>
+</div></section>
+
+<section id="models"><div class="w two">
+  <div>
+    <h2>Models that run on your Mac</h2>
+    <p style="margin-top:16px">Echo comes with <a href="https://github.com/dkaraush/tinyasr">TinyASR</a>, a small and quick speech model from Telegram. It works as soon as you install it.</p>
+    <p style="margin-top:14px">For fewer mistakes in longer English sentences, click once in Echo to add <a href="https://huggingface.co/TheStageAI/thewhisper-large-v3-turbo">TheWhisper Large v3 Turbo</a> (874 MB). Echo then picks the better one each time you speak.</p>
+    <p style="margin-top:14px">On an M5 MacBook Air, short dictations usually appear in under half a second.</p>
+  </div>
+  <div>
+    <h3>Words it got wrong</h3>
+    <div class="scroll" style="margin-top:8px"><table>
+      <thead><tr><th scope="col">Recordings</th><th scope="col">TinyASR</th><th scope="col">TheWhisper</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">English</th><td>6.5%</td><td><strong>4.7%</strong></td></tr>
+        <tr><th scope="row">English with noise</th><td>12.2%</td><td><strong>7.7%</strong></td></tr>
+        <tr><th scope="row">Hindi</th><td><strong>10.6%</strong></td><td>11.6%</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small">Our own small test: 50 public FLEURS recordings per row. Your voice and microphone will give different numbers.</p>
+  </div>
+</div></section>
+
+<section><div class="w">
+  <h2>Shortcuts</h2>
+  <div class="scroll"><table><tbody>
+    <tr><th scope="row"><kbd>Fn</kbd> held down</th><td>Dictate until you let go</td></tr>
+    <tr><th scope="row"><kbd>Fn</kbd> twice</th><td>Hands-free. Press <kbd>Fn</kbd> again to finish</td></tr>
+    <tr><th scope="row"><kbd>Fn</kbd> <kbd>Control</kbd></th><td>Say how to change the selected text</td></tr>
+    <tr><th scope="row"><kbd>Control</kbd> <kbd>Command</kbd> <kbd>V</kbd></th><td>Paste the last dictation again</td></tr>
+    <tr><th scope="row"><kbd>Esc</kbd></th><td>Cancel</td></tr>
+  </tbody></table></div>
+  <p class="small">No Fn key, or already using it? Choose Right Option or Right Command in Settings.</p>
+</div></section>
+</main>
+
+<footer><div class="w">
+  <span>Echo is open source under the MIT License.</span>
+  <a href="https://github.com/SamanwayBaranwal/echo">Source code</a>
+  <a href="https://github.com/SamanwayBaranwal/echo/issues">Report a problem</a>
+  <a href="https://github.com/SamanwayBaranwal/echo/blob/main/Resources/CREDITS.txt">Credits</a>
+</div></footer>
+
+<script>
+const examples = [
+  ["Um, let’s meet on Monday, no, actually Tuesday, at the, the cafe.", "Let’s meet on Tuesday at the cafe."],
+  ["So um I think we should uh ship it on Friday.", "So I think we should ship it on Friday."],
+  ["कल शाम को मिलते हैं, meeting के बाद।", "Kal shaam ko milte hain, meeting ke baad."]
+];
+const $ = id => document.getElementById(id), demo = $("demo"), key = $("key"), picks = [...document.querySelectorAll(".pick button")];
+let now = 0, timer = 0, held = false;
+function show(i) {
+  stop(); now = i; $("out").textContent = "";
+  picks.forEach((b, n) => b.setAttribute("aria-pressed", n === i));
+  $("say").replaceChildren(...examples[i][0].split(" ").flatMap(w => { const s = document.createElement("span"); s.textContent = w; return [s, " "]; }));
+}
+function stop() { clearInterval(timer); held = false; key.classList.remove("down"); demo.classList.remove("live"); }
+function press() {
+  if (held) return;
+  show(now); held = true; key.classList.add("down"); demo.classList.add("live");
+  const words = [...$("say").children]; let n = 0;
+  timer = setInterval(() => { if (n < words.length) words[n++].classList.add("on"); else clearInterval(timer); }, 210);
+}
+function release() {
+  if (!held) return;
+  stop(); for (const s of $("say").children) s.classList.add("on");
+  const mine = now; setTimeout(() => { if (!held && now === mine) $("out").textContent = examples[mine][1]; }, 300);
+}
+picks.forEach((b, i) => b.onclick = () => show(i));
+key.onpointerdown = e => { key.setPointerCapture(e.pointerId); press(); };
+key.onpointerup = key.onpointercancel = key.onblur = release;
+key.oncontextmenu = e => e.preventDefault();
+key.onkeydown = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); press(); } };
+key.onkeyup = e => { if (e.key === " " || e.key === "Enter") release(); };
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("cmd").textContent); $("copy").textContent = "Copied"; }
+  catch { getSelection().selectAllChildren($("cmd")); $("copy").textContent = "Press ⌘C"; }
+  setTimeout(() => $("copy").textContent = "Copy", 2000);
+};
+show(0);
+</script>
+</body>
+</html>
