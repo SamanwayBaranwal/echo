@@ -50,6 +50,7 @@ struct LanguageMenu: View {
         let data = FileManager.default.temporaryDirectory.appendingPathComponent("echo-snapshot-\(UUID().uuidString)")
         let m = AppModel(dataDirectory: data, models: URL(fileURLWithPath: "Models"))
         m.hasMicrophone = true
+        m.hasAccessibility = true
         m.settings.languages = ["en", "hi"]
         let samples = [("Can you send the report on Wednesday? What time is the meeting?", "Slack", 5.0, 300.0),
                        ("For the launch, we need:\n- The landing page\n- The email campaign\n- The demo video", "Mail", 7, 4000),

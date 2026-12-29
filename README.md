@@ -1,58 +1,118 @@
-# Echo
+<p align="center">
+  <img src="./assets/icon.png" width="96" height="96" alt="Echo logo" />
+</p>
 
-Private voice typing for the Mac. Hold **Fn**, speak, let go, and clean text appears at the cursor in any app.
-I built it for my own use on my MacBook. Speech is processed on the Mac: no account, no subscription, no cloud.
+<h1 align="center">Echo</h1>
 
-## What it does
+<p align="center">Free, private voice typing for your Mac.</p>
 
-- **Dictate anywhere.** Hold Fn to talk, or double-tap it for hands-free. Esc cancels.
-- **English, Hindi and more.** It detects which language you spoke. Dozens more languages can be downloaded.
-- **Hinglish.** Hindi can be written in Devanagari or in English letters ("Kal milte hain").
-- **Cleanup.** Removes "um" and stutters. Apple's on-device model resolves self-corrections and formats lists.
-- **Carries on.** A second dictation continues the first, with the right space, capital and punctuation.
-- **Command Mode.** Select text, hold Fn + Control, and say "make this shorter".
-- **Dictionary, snippets, tone per app, history and a scratchpad.**
+<p align="center">
+  <a href="#install"><strong>Install</strong></a> ·
+  <a href="#shortcuts">Shortcuts</a> ·
+  <a href="#models">Models</a> ·
+  <a href="#build-and-test">Build</a> ·
+  <a href="#license">License</a>
+</p>
+
+<p align="center">
+  <img src="./assets/hero.png" width="100%" alt="The Echo window with dictation history, and the floating bar listening below it" />
+</p>
+
+Hold **Fn**, speak, and let go. Clean text appears wherever your cursor is: chats, email, notes, your code editor.
+
+I built Echo for my own MacBook and use it there to type by voice in English and Hindi. Now it's open source, so you can use it too.
+
+## What you get
+
+- **Free.** No account, no subscription, no word limit.
+- **Private.** Your voice is turned into text on your Mac. It is never uploaded.
+- **Fast.** On an M5 MacBook Air, short dictations usually appear in under half a second.
+- **English, Hindi and many more.** Echo detects which of your languages you spoke. Models for 75 languages are a click away.
+- **Hinglish.** Write Hindi as हिंदी or in English letters: "Kal milte hain".
+- **Clean text.** Ums and stutters are removed. "Monday, no actually Tuesday" becomes "Tuesday", and spoken lists become real lists.
+- **Picks up where you left off.** Stop halfway, dictate again, and the space, capital and punctuation fit the sentence.
+- **Command Mode.** Select text and say "make this shorter" or "make this more formal".
+- **Yours.** Personal dictionary, snippets, a tone for each kind of app, searchable history and a scratchpad.
+- **Open.** The source code is MIT licensed.
 
 ## Install
 
-You need an Apple silicon Mac with macOS 26 or later and the Xcode Command Line Tools (`xcode-select --install`).
+You need:
+
+- A Mac with Apple silicon (M1 or later)
+- macOS 26 or later
+- Xcode Command Line Tools: `xcode-select --install`
 
 ```bash
 git clone https://github.com/SamanwayBaranwal/echo.git
 cd echo
-./get-models.sh large     # leave out "large" to skip the 874 MB high-accuracy English model
+./get-models.sh large
 ./build.sh install
 ```
 
-Open Echo and allow the microphone and Accessibility. If Fn also opens the emoji picker, set
-System Settings > Keyboard > "Press Globe key to" to "Do Nothing".
-Smart cleanup and Command Mode need Apple Intelligence turned on.
+`large` downloads the 874 MB high-accuracy English model. Leave it out for a small, quick install; Echo then uses TinyASR for everything.
 
-## How it works
+Then open **Echo** from Applications:
 
-| Speech | Model |
-|---|---|
-| English and European languages, 4 seconds or longer | TheWhisper Large v3 Turbo, through whisper.cpp |
-| Short phrases, Hindi and other Indian languages | TinyASR |
+1. Allow the **microphone** and **Accessibility** when asked.
+2. Open **Languages** and turn on the ones you speak.
+3. If Fn also opens the emoji picker, set System Settings > Keyboard > "Press Globe key to" to "Do Nothing".
 
-Results from `echo-check bench` on an M5 MacBook Air, with 50 FLEURS test recordings per language:
+Self-corrections, lists and Command Mode use Apple's on-device model, so they need Apple Intelligence turned on. Everything else works without it.
+
+## Shortcuts
+
+| Press | What happens |
+| --- | --- |
+| Hold `Fn` | Dictate until you let go |
+| Double-tap `Fn`, or `Fn` + `Space` | Hands-free. Press `Fn` again to finish |
+| `Fn` + `Control` | Command Mode: say how to change the selected text |
+| `Control` + `Command` + `V` | Paste the last dictation again |
+| `Esc` | Cancel |
+
+You can use Right Option or Right Command instead of `Fn`.
+
+## Models
+
+Echo picks the model that does best for what you said. All of them run on your Mac.
+
+| Model | Used for | License |
+| --- | --- | --- |
+| [TheWhisper Large v3 Turbo](https://huggingface.co/TheStageAI/thewhisper-large-v3-turbo) by TheStage AI | English and European languages, 4 seconds or longer | CC BY 4.0 |
+| [TinyASR](https://github.com/dkaraush/tinyasr) by Telegram | Short phrases, Hindi and other Indian languages, language detection | Apache 2.0 |
+| [Silero VAD](https://github.com/snakers4/silero-vad) | Telling speech from silence | MIT |
+| Apple's on-device model | Self-corrections, lists and Command Mode | Part of macOS |
+
+Word errors on 50 [FLEURS](https://huggingface.co/datasets/google/fleurs) test recordings per language, lower is better:
 
 | | TinyASR | TheWhisper |
-|---|---|---|
-| English word errors | 6.5% | 4.7% |
-| English word errors, noise and echo added | 12.2% | 7.7% |
-| Hindi word errors | 10.6% | 11.6% |
+| --- | --- | --- |
+| English | 6.5% | **4.7%** |
+| English with noise and echo added | 12.2% | **7.7%** |
+| Hindi | **10.6%** | 11.6% |
 
-## Development
+This is a small test. Your voice, accent and microphone will give different numbers.
 
-- Checks: `SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk swift run echo-check`
-- Your data stays in `~/Library/Application Support/Echo`.
-- `Vendor/tinyasr/lib/libtinyasr.a` is TinyASR at commit c2e03f2, built with `cargo build --release --features c-api`.
-- `Vendor/whisper` is the macOS part of whisper.cpp release b5907.
-- Without a `Signing` folder the app is signed ad hoc, and macOS asks for its permissions again after each rebuild.
+## Good to know
 
-## Credits
+- Echo is Mac only. There is no iPhone or Windows version.
+- Unusual names can come out wrong until you add them to the Dictionary.
+- Very short clips can be mistaken for another language. You can fix the language from the menu bar.
+- Your history and settings stay in `~/Library/Application Support/Echo`.
 
-[TinyASR](https://github.com/dkaraush/tinyasr) by Telegram (Apache 2.0),
-[TheWhisper Large v3 Turbo](https://huggingface.co/TheStageAI/thewhisper-large-v3-turbo) by TheStage AI (CC BY 4.0),
-[whisper.cpp](https://github.com/ggml-org/whisper.cpp) (MIT) and [Silero VAD](https://github.com/snakers4/silero-vad) (MIT).
+## Build and test
+
+```bash
+./build.sh            # builds build/Echo.app
+SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk swift run echo-check
+```
+
+Full Xcode is not needed. Without a `Signing` folder the app is signed ad hoc, and macOS asks for its permissions again after each rebuild.
+
+`Vendor/tinyasr/lib/libtinyasr.a` is TinyASR at commit `c2e03f2`, built with `cargo build --release --features c-api`. `Vendor/whisper` is the macOS part of [whisper.cpp](https://github.com/ggml-org/whisper.cpp) release `b5907`.
+
+## License
+
+Echo's source code is licensed under the [MIT License](./LICENSE).
+
+The bundled libraries and the speech models keep their own licenses: see [TinyASR](./Vendor/tinyasr/LICENSE), [whisper.cpp](./Vendor/whisper/LICENSE) and the [credits](./Resources/CREDITS.txt).
